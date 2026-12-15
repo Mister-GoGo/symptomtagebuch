@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#172554">
+<meta name="description" content="Privates, offlinefähiges Symptomtagebuch">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<title>Symptomtagebuch</title>
+<style>
+:root{color-scheme:light;--bg:#f3f5f9;--card:#fff;--ink:#172033;--muted:#667085;--line:#dce2eb;--blue:#2456a6;--soft:#eaf1fc;--danger:#a92b36}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:#172554;color:white;padding:22px max(18px,calc((100vw - 760px)/2));}
+header h1{font-size:1.35rem;margin:0 0 3px}header p{margin:0;color:#d7e2f5;font-size:.9rem}
+main{max-width:760px;margin:18px auto;padding:0 14px 40px}.tabs{display:flex;gap:8px;margin-bottom:14px}
+button,.tab{border:0;border-radius:12px;padding:12px 15px;font:inherit;font-weight:650;cursor:pointer}
+.primary{background:var(--blue);color:white}.secondary,.tab{background:var(--soft);color:#183d75}.tab.active{background:#172554;color:white}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 2px 8px #1725540a}
+h2{font-size:1.08rem;margin:0 0 12px}.muted{color:var(--muted);font-size:.9rem}
+label{display:block;font-weight:600;margin:10px 0 5px}input,textarea,select{width:100%;border:1px solid #cbd4e1;border-radius:10px;padding:11px 12px;font:inherit;background:white;color:var(--ink)}
+textarea{min-height:72px;resize:vertical}.symptom{border:1px solid var(--line);border-radius:12px;padding:12px;margin:9px 0}
+.symptom-top{display:flex;align-items:center;gap:10px}.symptom-top input[type=checkbox]{width:21px;height:21px;accent-color:var(--blue)}.symptom-top label{margin:0;flex:1}
+.symptom-fields{display:none;margin-top:8px}.symptom-fields.show{display:block}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.entry{border-left:4px solid var(--blue)}.entry h3{margin:0 0 4px;font-size:1rem}.entry ul{margin:8px 0 0;padding-left:20px}.entry li{margin:5px 0}
+.small{font-size:.84rem}.danger{color:var(--danger);background:#fff0f1}.hidden{display:none!important}.empty{text-align:center;padding:25px;color:var(--muted)}
+footer{max-width:760px;margin:0 auto;padding:0 16px 30px;color:var(--muted);font-size:.8rem}
+@media(min-width:620px){main{padding-left:20px;padding-right:20px}.card{padding:20px}}
+</style>
+</head>
+<body>
+<header><h1>Symptomtagebuch</h1><p>Privat · lokal auf diesem Gerät · offlinefähig</p></header>
+<main>
+<div class="tabs"><button class="tab active" id="tabNew" type="button">Neuer Eintrag</button><button class="tab" id="tabHistory" type="button">Verlauf</button></div>
+<section id="newView">
+<div class="card">
+<h2 id="formTitle">Neuen Eintrag erfassen</h2>
+<div class="grid">
+<div><label for="entryDate">Datum</label><input id="entryDate" type="date"></div>
+<div><label for="entryTime">Uhrzeit</label><input id="entryTime" type="time"></div>
+</div>
+<p class="muted">Datum und Uhrzeit werden automatisch vorausgefüllt und können geändert werden.</p>
+<div id="symptoms"></div>
+<label for="generalNote">Allgemeine Bemerkung (optional)</label><textarea id="generalNote" placeholder="Weitere Beobachtungen ..."></textarea>
+<div class="actions"><button class="primary" id="saveBtn" type="button">Eintrag übernehmen</button><button class="secondary hidden" id="cancelEdit" type="button">Bearbeitung abbrechen</button></div>
+</div>
+</section>
+<section id="historyView" class="hidden">
+<div class="card">
+<h2>Gespeicherte Einträge</h2>
+<p class="muted">Neueste Einträge zuerst. Die Daten bleiben in diesem Browser auf diesem Gerät.</p>
+<div class="actions"><button class="secondary" id="csvBtn" type="button">Excel-Export (CSV)</button><button class="secondary" id="jsonBtn" type="button">Datensicherung (JSON)</button><label class="secondary" style="display:inline-flex;align-items:center;cursor:pointer;margin:0">Sicherung importieren<input id="importFile" type="file" accept=".json,application/json" style="display:none"></label></div>
+</div>
+<div id="entries"></div>
+</section>
+</main>
+<footer>Hinweis: Browserdaten nicht löschen, ohne vorher eine Datensicherung zu exportieren. Der Export ist eine zusätzliche Sicherung, kein automatischer Cloud-Sync.</footer>
+<script>
+const names=["Zucken","Ziehen / Schmerz","Druckgefühl","Konzentration","Gangunsicherheit","Kribbeln"];
+const $=id=>document.getElementById(id);
+let entries=[],editingId=null;
+try{entries=JSON.parse(localStorage.getItem("symptomtagebuch_entries")||"[]")}catch(e){entries=[]}
+function persist(){localStorage.setItem("symptomtagebuch_entries",JSON.stringify(entries))}
+function nowFields(){const d=new Date();$("entryDate").value=[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");$("entryTime").value=[String(d.getHours()).padStart(2,"0"),String(d.getMinutes()).padStart(2,"0")].join(":")}
+function renderSymptoms(values={}){$("symptoms").innerHTML=names.map((n,i)=>{const v=values[n]||{};return `<div class="symptom"><div class="symptom-top"><input type="checkbox" id="check${i}" ${v.selected?"checked":""}><label for="check${i}">${n}</label></div><div class="symptom-fields ${v.selected?"show":""}" id="fields${i}"><div class="grid"><div><label for="level${i}">Stärke (1–5)</label><select id="level${i}">${[1,2,3,4,5].map(x=>`<option ${Number(v.level||1)===x?"selected":""} value="${x}">${x}</option>`).join("")}</select></div><div><label for="desc${i}">Beschreibung (optional)</label><input id="desc${i}" value="${esc(v.description||"")}" placeholder="Wie fühlt es sich an?"></div></div></div></div>`}).join("");names.forEach((_,i)=>$("check"+i).addEventListener("change",e=>$("fields"+i).classList.toggle("show",e.target.checked)))}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function collect(){const symptoms={};names.forEach((n,i)=>{if($("check"+i).checked)symptoms[n]={level:Number($("level"+i).value),description:$("desc"+i).value.trim()}});return symptoms}
+function clearForm(){editingId=null;$("formTitle").textContent="Neuen Eintrag erfassen";$("saveBtn").textContent="Eintrag übernehmen";$("cancelEdit").classList.add("hidden");$("generalNote").value="";nowFields();renderSymptoms()}
+function switchTab(which){const hist=which==="history";$("newView").classList.toggle("hidden",hist);$("historyView").classList.toggle("hidden",!hist);$("tabNew").classList.toggle("active",!hist);$("tabHistory").classList.toggle("active",hist);if(hist)renderHistory()}
+$("tabNew").onclick=()=>switchTab("new");$("tabHistory").onclick=()=>switchTab("history");
+$("saveBtn").onclick=()=>{const symptoms=collect();if(!Object.keys(symptoms).length){alert("Bitte mindestens ein Symptom auswählen.");return}const item={id:editingId||String(Date.now())+"-"+Math.random().toString(16).slice(2),date:$("entryDate").value,time:$("entryTime").value,symptoms,note:$("generalNote").value.trim(),updatedAt:new Date().toISOString()};if(editingId){entries=entries.map(e=>e.id===editingId?item:e)}else entries.push(item);persist();clearForm();switchTab("history")};
+$("cancelEdit").onclick=clearForm;
+function fmt(e){const [y,m,d]=(e.date||"").split("-");return `${d}.${m}.${y} · ${e.time||""}`}
+function renderHistory(){const target=$("entries");if(!entries.length){target.innerHTML='<div class="card empty">Noch keine Einträge vorhanden.</div>';return}target.innerHTML=[...entries].sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time)).map(e=>`<div class="card entry"><h3>${esc(fmt(e))}</h3><ul>${Object.entries(e.symptoms).map(([n,v])=>`<li><strong>${esc(n)}:</strong> Stärke ${v.level}/5${v.description?" – "+esc(v.description):""}</li>`).join("")}</ul>${e.note?`<p class="small"><strong>Bemerkung:</strong> ${esc(e.note)}</p>`:""}<div class="actions"><button class="secondary" data-edit="${esc(e.id)}">Bearbeiten</button><button class="secondary danger" data-del="${esc(e.id)}">Löschen</button></div></div>`).join("");target.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>editEntry(b.dataset.edit));target.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{if(confirm("Diesen Eintrag wirklich löschen?")){entries=entries.filter(x=>x.id!==b.dataset.del);persist();renderHistory()}})}
+function editEntry(id){const e=entries.find(x=>x.id===id);if(!e)return;editingId=id;$("entryDate").value=e.date;$("entryTime").value=e.time;$("generalNote").value=e.note||"";$("formTitle").textContent="Eintrag bearbeiten";$("saveBtn").textContent="Änderungen speichern";$("cancelEdit").classList.remove("hidden");renderSymptoms(Object.fromEntries(names.map(n=>[n,{...(e.symptoms[n]||{}),selected:!!e.symptoms[n]}])));switchTab("new")}
+function download(name,data,type){const a=document.createElement("a"),url=URL.createObjectURL(new Blob([data],{type}));a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+$("jsonBtn").onclick=()=>download("Symptomtagebuch_Sicherung.json",JSON.stringify({version:1,exportedAt:new Date().toISOString(),entries},null,2),"application/json");
+$("csvBtn").onclick=()=>{const head=["Datum","Uhrzeit",...names.flatMap(n=>[n+" Stärke",n+" Beschreibung"]),"Allgemeine Bemerkung"];const rows=entries.map(e=>[e.date,e.time,...names.flatMap(n=>[e.symptoms[n]?.level??"",e.symptoms[n]?.description??""]),e.note||""]);const csv=[head,...rows].map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(";")).join("\r\n");download("Symptomtagebuch_Export.csv","\ufeff"+csv,"text/csv;charset=utf-8")};
+$("importFile").onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{const obj=JSON.parse(await f.text());const imported=Array.isArray(obj)?obj:obj.entries;if(!Array.isArray(imported))throw Error();if(confirm("Importierte Einträge zu den vorhandenen hinzufügen?")){const ids=new Set(entries.map(e=>e.id));entries.push(...imported.map(e=>({...e,id:ids.has(e.id)?e.id+"-import":e.id})));persist();renderHistory();alert("Import abgeschlossen.")}}catch(e){alert("Die Datei konnte nicht gelesen werden.")}ev.target.value=""};
+nowFields();renderSymptoms();
+if("serviceWorker" in navigator && location.protocol!=="file:"){navigator.serviceWorker.register("./sw.js").catch(()=>{})}
+</script>
+</body></html>
