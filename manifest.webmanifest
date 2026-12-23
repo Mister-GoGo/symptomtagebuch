@@ -6,7 +6,7 @@
   "display": "standalone",
   "background_color": "#f3f5f9",
   "theme_color": "#172554",
-  "description": "Privates, offlinefähiges Symptomtagebuch",
+  "description": "Privates, offlinefähiges Symptomtagebuch mit PDF-Bericht",
   "icons": [
     {
       "src": "icons/icon-192.png",

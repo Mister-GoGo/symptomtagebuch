@@ -1,29 +1,9 @@
-# Symptomtagebuch PWA – Version 1.0
+Symptomtagebuch – Version 2.0 (PWA)
 
-## Inhalt
-- index.html: App
-- manifest.webmanifest: Installationsdaten und Icon
-- sw.js: Offline-Cache
-- icons/: App-Icons
+Enthält: Symptomprotokoll, Stimmungsskala 1–6, optionale Blutdruck-/Puls-/Gewichtsangaben, Medikamentennotiz, CSV-Export, JSON-Sicherung und integrierten druckbaren PDF-Bericht.
 
-## Installation auf Android
-Die Dateien müssen auf einer HTTPS-Adresse bereitgestellt werden. Danach:
-1. HTTPS-Adresse in Chrome auf dem Fold öffnen.
-2. Chrome-Menü (drei Punkte) öffnen.
-3. „App installieren“ oder „Zum Startbildschirm hinzufügen“ wählen (Bezeichnung je nach Chrome-Version).
-4. Installation bestätigen.
+Installation: Dateien unverändert in das GitHub-Pages-Repository hochladen. Danach die Seite im Browser öffnen. Auf Android über das Browsermenü „App installieren“ bzw. „Zum Startbildschirm hinzufügen“.
 
-Nach erfolgreicher Installation kann die App offline gestartet werden. Einmal online laden, damit der Offline-Cache eingerichtet wird.
+Datenschutz: Einträge werden lokal im Browser (localStorage) gespeichert. Keine Cloud-Synchronisierung. Vor Browserdaten-Löschung unbedingt JSON-Sicherung exportieren. CSV und PDF können sensible Gesundheitsdaten enthalten und sollten nur bewusst geteilt werden.
 
-## Datenschutz / Datenspeicherung
-Einträge werden lokal im Browser-Speicher (localStorage) dieses Geräts gespeichert. Es gibt keine Konten, keine Analyse und keine Cloud-Synchronisierung. Vor dem Löschen von Browserdaten bitte über „Datensicherung (JSON)“ sichern.
-
-## Funktionen
-- Mehrere Symptome pro Eintrag
-- Individuelle Stärke 1–5 und Beschreibung je Symptom
-- Datum und Uhrzeit automatisch, aber änderbar
-- Verlauf, Bearbeiten und Löschen
-- CSV-Export (in Excel zu öffnen)
-- JSON-Sicherung und -Import
-
-Hinweis: Dies ist eine PWA, keine native APK. Sie wird über Chrome installiert.
+Hinweis: Dies ist eine PWA-Version. Eine APK-Verpackung mit Capacitor ist ein separater nächster Schritt und erfordert Android-Build-Werkzeuge.
