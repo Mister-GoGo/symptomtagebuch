@@ -1,17 +1,13 @@
-Symptomtagebuch – Version 2.1 (PWA)
+Symptomtagebuch PWA – Version 2.1.1
 
-Neu in Version 2.1:
-- Separate Symptomgrafik für jedes der sechs Symptome.
-- Tagesansicht für 7, 14 oder 30 Tage sowie Wochenübersicht für 12 Wochen.
-- Balken zeigen den Mittelwert aller Einträge des Symptoms im Zeitraum; ein Punkt markiert den höchsten Einzelwert.
-- Nicht dokumentierte Tage bleiben leer und werden nicht als Stärke 0 gewertet.
-- Das Medikamentenfeld übernimmt beim neuen Eintrag automatisch den Medikamententext des vorherigen neu gespeicherten Eintrags. Das Feld bleibt jederzeit editierbar. Wird ein neuer Eintrag ohne Medikamente gespeichert, ist die Vorlage für den nächsten Eintrag leer.
-- Die Grafiken werden auch in den PDF-Bericht übernommen.
+Korrekturen gegenüber 2.1:
+- Medikamenten-Vorlage wird bei älteren Installationen zuverlässig aus dem letzten vorhandenen Eintrag übernommen, sofern noch keine Vorlage ausdrücklich initialisiert wurde.
+- Neue Einträge übernehmen die zuletzt gespeicherte Medikamentenangabe. Das Feld bleibt editierbar; auch eine bewusst leere Vorlage bleibt erhalten.
+- Symptomdiagramme erhalten feste SVG-Abmessungen und zusätzliche Druckregeln, damit sie im PDF-/Druckbericht sichtbar ausgegeben werden.
 
-Weiterhin enthalten: Symptomprotokoll, Stimmungsskala 1–6, optionale Blutdruck-/Puls-/Gewichtsangaben, CSV-Export, JSON-Sicherung und integrierter druckbarer PDF-Bericht.
+Installation:
+1. Vor dem Austausch eine JSON-Sicherung exportieren.
+2. ZIP entpacken und alle enthaltenen Dateien im GitHub-Repository ersetzen.
+3. Die PWA vollständig schließen und erneut öffnen. Der Service-Worker-Cache wurde geändert, damit die neue Version geladen wird.
 
-Installation/Aktualisierung: Dateien unverändert in das GitHub-Pages-Repository hochladen und vorhandene Dateien ersetzen. Danach die Seite im Browser neu laden. Falls noch die alte Version erscheint, die PWA einmal vollständig schließen und erneut öffnen; bei Bedarf den Browser-Cache aktualisieren.
-
-Datenschutz: Einträge werden lokal im Browser (localStorage) gespeichert. Keine Cloud-Synchronisierung. Vor Browserdaten-Löschung unbedingt JSON-Sicherung exportieren. CSV und PDF können sensible Gesundheitsdaten enthalten und sollten nur bewusst geteilt werden.
-
-Hinweis: Dies ist eine PWA-Version. Eine APK-Verpackung mit Capacitor ist ein separater nächster Schritt und erfordert Android-Build-Werkzeuge.
+Daten bleiben lokal im Browser. Keine Daten werden hochgeladen.
