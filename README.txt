@@ -1,9 +1,13 @@
-Symptomtagebuch PWA – Version 2.1.1
+Symptomtagebuch PWA – Version 2.3
 
-Korrekturen gegenüber 2.1:
-- Medikamenten-Vorlage wird bei älteren Installationen zuverlässig aus dem letzten vorhandenen Eintrag übernommen, sofern noch keine Vorlage ausdrücklich initialisiert wurde.
-- Neue Einträge übernehmen die zuletzt gespeicherte Medikamentenangabe. Das Feld bleibt editierbar; auch eine bewusst leere Vorlage bleibt erhalten.
-- Symptomdiagramme erhalten feste SVG-Abmessungen und zusätzliche Druckregeln, damit sie im PDF-/Druckbericht sichtbar ausgegeben werden.
+Neu in Version 2.3:
+- Gemeinsame Symptomübersicht: alle sechs Symptome werden in einem Diagramm nebeneinander dargestellt.
+- Balkenhöhe = Mittelwert im jeweiligen Tag bzw. in der Kalenderwoche; orangefarbener Punkt = Maximum.
+- Tagesverlauf: pro Tag eine Zeitachse von 00:00 bis 24:00 Uhr. Jeder Symptomwert wird als senkrechter Balken an seiner Erfassungszeit dargestellt; die Balkenhöhe entspricht der Stärke 1–5.
+- Mehrere Symptome zur gleichen Uhrzeit werden nebeneinander dargestellt.
+- PDF-Bericht enthält beide Diagramme.
+- JSON-Sicherungen erhalten automatisch einen Dateinamen mit lokalem Datum und Uhrzeit, z. B. 2026-12-27_10-57_sicherung.json.
+- Beim PDF-Druck wird der Dokumenttitel mit Datum und Uhrzeit versehen, damit der Browser diesen Namen als vorgeschlagenen PDF-Dateinamen verwenden kann, z. B. 2026-12-27_10-57_auswertung.pdf.
 
 Installation:
 1. Vor dem Austausch eine JSON-Sicherung exportieren.
