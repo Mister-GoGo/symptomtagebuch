@@ -1,1 +1,3 @@
 https://mister-gogo.github.io/symptomtagebuch/
+
+Das Progrämmlein wurde von ChatGPT anhand meiner Vorgaben erstellt.
